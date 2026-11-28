@@ -1,0 +1,9 @@
+import {
+  "tomsabay/snapstl",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

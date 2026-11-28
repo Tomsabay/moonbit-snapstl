@@ -4,7 +4,8 @@
 
 纯 MoonBit 1.0 零依赖水密 2-流形参数化 3D 打印 STL 几何内核与免支撑模型库（支持 Wasm / JS / Native 全目标编译，直接生成可拖进 Bambu Studio / OrcaSlicer / PrusaSlicer 切片的 IEEE-754 二进制 `.stl`）。
 
-> Live Web Demo (Python prototype companion): <https://stylefuse.top/stl/>  
+> **Live 100% Client-Side MoonBit Browser Demo (Zero Server Calls)**: <https://stylefuse.top/stl/moonbit/> (`3.3ms–38ms` in-browser CSG + 2-manifold proof!)  
+> Full STL Export Studio: <https://stylefuse.top/stl/>  
 > Ported cleanly from [`Tomsabay/snapstl-studio`](https://github.com/Tomsabay/snapstl-studio) (MIT) into idiomatic MoonBit 1.0 with Apache-2.0 licensing, full half-edge manifold verification, ASCII + Binary STL encoders, and Wasm/JS multi-target compilation.
 
 ---

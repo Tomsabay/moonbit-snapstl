@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapSTL MoonBit 1.0 — Live In-Browser Watertight 2-Manifold CSG Kernel</title>
+  <style>
+    :root { --bg:#090d16; --panel:#111827; --border:#24304a; --text:#eef2f9; --muted:#93a4c2; --accent:#a855f7; --green:#22c55e; --cyan:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif; }
+    .wrap { max-width:1120px; margin:0 auto; padding:24px 16px 56px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); margin-bottom:20px; }
+    h1 { font-size:21px; font-weight:800; }
+    .pill { font-size:11px; padding:3px 9px; border-radius:999px; background:rgba(168,85,247,.18); color:#d8b4fe; border:1px solid rgba(168,85,247,.4); margin-left:8px; }
+    .grid { display:grid; grid-template-columns:340px 1fr; gap:18px; }
+    @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+    .tab { padding:9px 8px; border-radius:9px; border:1px solid var(--border); background:#0c1322; color:var(--muted); cursor:pointer; font-size:12px; font-weight:700; text-align:center; }
+    .tab.active { background:rgba(168,85,247,.18); color:#e9d5ff; border-color:var(--accent); }
+    .field { margin-bottom:12px; }
+    .field label { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    .field input[type=range] { width:100%; accent-color:var(--accent); }
+    canvas { width:100%; height:440px; background:radial-gradient(circle at 50% 40%, #1d1536, #090d16); border-radius:12px; cursor:grab; display:block; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin-top:14px; }
+    .stat { background:#0c1322; border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .stat span { display:block; font-size:11px; color:var(--muted); }
+    .stat strong { font-size:15px; color:var(--text); }
+    .ok { color:var(--green) !important; }
+    .cta { display:block; width:100%; text-align:center; padding:11px 14px; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none; margin-top:10px; }
+    .cta-primary { background:var(--green); color:#04160b; }
+    .cta-outline { border:1px solid var(--border); color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>SnapSTL MoonBit 1.0 Kernel <span class="pill">100% Client-Side · Zero Server Calls</span></h1>
+        <p style="color:var(--muted);font-size:13px;margin-top:4px;">Compiled directly from pure MoonBit 1.0 (<code>tomsabay/snapstl</code>) — Cartesian-CSG + Half-Edge 2-Manifold Verifier + IEEE-754 Binary STL sizing running live in your browser.</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="cta cta-outline" style="width:auto;margin:0;padding:8px 14px;" href="https://github.com/Tomsabay/moonbit-snapstl" target="_blank">GitHub Repo</a>
+        <a class="cta cta-primary" style="width:auto;margin:0;padding:8px 14px;" href="https://stylefuse.top/stl/">Export .STL in SnapSTL Studio →</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="tabs" id="tabs">
+          <div class="tab active" data-m="mac_mini_m4">🔥 Mac mini M4 Mount</div>
+          <div class="tab" data-m="thunderbolt_ssd">⚡ Thunderbolt SSD Dock</div>
+          <div class="tab" data-m="gridfinity">Gridfinity Bin</div>
+          <div class="tab" data-m="ams_desiccant">Bambu AMS Pod</div>
+          <div class="tab" data-m="cable_comb">Desk Cable Comb</div>
+          <div class="tab" data-m="skadis_bin">IKEA SKÅDIS Bin</div>
+        </div>
+        <div id="controls"></div>
+        <a class="cta cta-primary" href="https://stylefuse.top/stl/">Download Slice-Ready .STL (SnapSTL Pro)</a>
+        <a class="cta cta-outline" href="https://github.com/Tomsabay/moonbit-snapstl" target="_blank">View MoonBit Source &amp; 8/8 Tests</a>
+      </div>
+
+      <div class="card">
+        <canvas id="c" width="760" height="440"></canvas>
+        <div class="stats">
+          <div class="stat"><span>MoonBit Compute Time</span><strong id="sTime" style="color:var(--cyan);">--</strong></div>
+          <div class="stat"><span>2-Manifold Proof</span><strong id="sWater" class="ok">--</strong></div>
+          <div class="stat"><span>Triangles / Edges</span><strong id="sTris">--</strong></div>
+          <div class="stat"><span>Volume / PLA Est.</span><strong id="sVol">--</strong></div>
+          <div class="stat"><span>Binary STL Size</span><strong id="sBytes">--</strong></div>
+          <div class="stat"><span>Dimensions</span><strong id="sDims">--</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { generate_model_json } from './web.js';
+
+    const SPECS = {
+      mac_mini_m4: [
+        {label:'Body Width (mm)', min:127, max:135, step:0.5, val:128},
+        {label:'Body Height (mm)', min:50, max:56, step:0.5, val:51},
+        {label:'Thunderbolt SSD Pocket (1=On / 0=Off)', min:0, max:1, step:1, val:1},
+      ],
+      thunderbolt_ssd: [
+        {label:'SSD Width (mm)', min:36, max:86, step:1, val:54},
+        {label:'SSD Thickness (mm)', min:11, max:34, step:0.5, val:18.5},
+        {label:'Desk Thickness (mm)', min:12, max:50, step:0.5, val:25},
+      ],
+      gridfinity: [
+        {label:'Grid X (42mm/u)', min:1, max:4, step:1, val:2},
+        {label:'Grid Y (42mm/u)', min:1, max:4, step:1, val:1},
+        {label:'Height (mm)', min:18, max:90, step:1, val:35},
+      ],
+      ams_desiccant: [
+        {label:'Length (mm)', min:50, max:140, step:2, val:82},
+        {label:'Width (mm)', min:30, max:80, step:2, val:44},
+        {label:'Height (mm)', min:30, max:90, step:2, val:50},
+      ],
+      cable_comb: [
+        {label:'Desk Thickness (mm)', min:12, max:50, step:0.5, val:25},
+        {label:'Cable Slots', min:2, max:9, step:1, val:5},
+        {label:'Cable Diameter (mm)', min:3.5, max:10, step:0.5, val:5.5},
+      ],
+      skadis_bin: [
+        {label:'Length (mm)', min:55, max:170, step:5, val:90},
+        {label:'Width (mm)', min:35, max:95, step:2, val:55},
+        {label:'Height (mm)', min:35, max:105, step:2, val:60},
+      ],
+    };
+
+    let current = 'mac_mini_m4';
+    let vals = [128, 51, 1];
+    let verts = [], bbox = [100, 100, 50];
+    let rotX = 0.6, rotZ = 0.72, drag = false, lx = 0, ly = 0;
+
+    function renderControls() {
+      const sp = SPECS[current];
+      vals = sp.map(s => s.val);
+      document.getElementById('controls').innerHTML = sp.map((s, i) => `
+        <div class="field">
+          <label><span>${s.label}</span><strong id="val_${i}">${s.val}</strong></label>
+          <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}" data-i="${i}" />
+        </div>
+      `).join('');
+      document.querySelectorAll('#controls input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const i = Number(e.target.dataset.i);
+          vals[i] = Number(e.target.value);
+          document.getElementById('val_' + i).textContent = vals[i];
+          runKernel();
+        });
+      });
+    }
+
+    function runKernel() {
+      const t0 = performance.now();
+      const raw = generate_model_json(current, vals[0], vals[1], vals[2]);
+      const dt = (performance.now() - t0).toFixed(1);
+      const d = JSON.parse(raw);
+      verts = d.verts; bbox = d.bbox;
+      document.getElementById('sTime').textContent = dt + ' ms (in-browser)';
+      document.getElementById('sWater').textContent = d.watertight ? '✓ Watertight (0 errs)' : 'Error';
+      document.getElementById('sTris').textContent = `${d.triangles.toLocaleString()} / ${d.directed_edges.toLocaleString()}`;
+      document.getElementById('sVol').textContent = `${d.vol_cm3.toFixed(1)} cm³ (~${d.pla_grams.toFixed(1)}g)`;
+      document.getElementById('sBytes').textContent = `${(d.stl_bytes / 1024).toFixed(1)} KB`;
+      document.getElementById('sDims').textContent = d.dims;
+      draw();
+    }
+
+    function draw() {
+      const c = document.getElementById('c'), ctx = c.getContext('2d');
+      const W = c.width, H = c.height;
+      ctx.clearRect(0, 0, W, H);
+      if (!verts.length) return;
+      const scale = Math.min(W, H) * 0.62 / Math.max(bbox[0], bbox[1], bbox[2], 1);
+      const cz = Math.cos(rotZ), sz = Math.sin(rotZ), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const proj = (x, y, z) => {
+        const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
+        return [W / 2 + x1 * scale, H / 2 - (y1 * cx - z * sx) * scale, y1 * sx + z * cx];
+      };
+      const faces = [];
+      for (let i = 0; i < verts.length; i += 9) {
+        const p0 = proj(verts[i], verts[i+1], verts[i+2]);
+        const p1 = proj(verts[i+3], verts[i+4], verts[i+5]);
+        const p2 = proj(verts[i+6], verts[i+7], verts[i+8]);
+        if ((p1[0]-p0[0])*(p2[1]-p0[1]) - (p1[1]-p0[1])*(p2[0]-p0[0]) >= 0) continue;
+        const ux = verts[i+3]-verts[i], uy = verts[i+4]-verts[i+1], uz = verts[i+5]-verts[i+2];
+        const vx = verts[i+6]-verts[i], vy = verts[i+7]-verts[i+1], vz = verts[i+8]-verts[i+2];
+        const nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx, m = Math.hypot(nx, ny, nz) || 1;
+        const lum = Math.max(0.25, Math.min(1, (nx/m)*0.35 + (ny/m)*0.45 + (nz/m)*0.55 + 0.5));
+        faces.push({p0, p1, p2, z: (p0[2]+p1[2]+p2[2])/3, lum});
+      }
+      faces.sort((a, b) => a.z - b.z);
+      for (const f of faces) {
+        ctx.beginPath(); ctx.moveTo(f.p0[0], f.p0[1]); ctx.lineTo(f.p1[0], f.p1[1]); ctx.lineTo(f.p2[0], f.p2[1]); ctx.closePath();
+        ctx.fillStyle = `rgb(${Math.round(135*f.lum+30)},${Math.round(65*f.lum+20)},${Math.round(215*f.lum+35)})`;
+        ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 0.5; ctx.stroke();
+      }
+    }
+
+    const canvas = document.getElementById('c');
+    canvas.addEventListener('mousedown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('mouseup', () => drag = false);
+    window.addEventListener('mousemove', e => {
+      if (!drag) return;
+      rotZ += (e.clientX - lx) * 0.01;
+      rotX = Math.max(0.1, Math.min(1.5, rotX + (e.clientY - ly) * 0.01));
+      lx = e.clientX; ly = e.clientY; draw();
+    });
+    document.querySelectorAll('.tab').forEach(el => el.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      el.classList.add('active'); current = el.dataset.m; renderControls(); runKernel();
+    }));
+
+    renderControls();
+    runKernel();
+  </script>
+</body>
+</html>
