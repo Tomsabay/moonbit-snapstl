@@ -47,3 +47,36 @@ test "extreme parameter clamping stays valid and watertight" {
   )
   assert_true(verify_watertight_manifold(m3.triangles).watertight)
 }
+
+///|
+test "manifold verifier catches open single-triangle non-watertight mesh" {
+  let open_mesh : Array[Triangle] = [
+    {
+      a: { x: 0.0, y: 0.0, z: 0.0, },
+      b: { x: 10.0, y: 0.0, z: 0.0, },
+      c: { x: 0.0, y: 10.0, z: 0.0, },
+    },
+  ]
+  let rep = verify_watertight_manifold(open_mesh)
+  assert_false(rep.watertight)
+  assert_eq(rep.unmatched_edges, 3)
+}
+
+///|
+test "manifold verifier catches duplicate non-manifold directed edge" {
+  let dup_mesh : Array[Triangle] = [
+    {
+      a: { x: 0.0, y: 0.0, z: 0.0, },
+      b: { x: 10.0, y: 0.0, z: 0.0, },
+      c: { x: 0.0, y: 10.0, z: 0.0, },
+    },
+    {
+      a: { x: 0.0, y: 0.0, z: 0.0, },
+      b: { x: 10.0, y: 0.0, z: 0.0, },
+      c: { x: 0.0, y: 0.0, z: 10.0, },
+    },
+  ]
+  let rep = verify_watertight_manifold(dup_mesh)
+  assert_false(rep.watertight)
+  assert_true(rep.bad_dup_edges >= 1)
+}
