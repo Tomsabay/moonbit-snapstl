@@ -56,8 +56,9 @@
           <div class="tab" data-m="skadis_bin">IKEA SKÅDIS Bin</div>
         </div>
         <div id="controls"></div>
-        <a class="cta cta-primary" href="https://stylefuse.top/stl/">Download Slice-Ready .STL (SnapSTL Pro)</a>
-        <a class="cta cta-outline" href="https://github.com/Tomsabay/moonbit-snapstl" target="_blank">View MoonBit Source &amp; 8/8 Tests</a>
+        <button id="btnDownload" class="cta cta-primary" style="border:none;cursor:pointer;">⬇ Download Binary .STL (100% Pure MoonBit)</button>
+        <a class="cta cta-outline" href="https://stylefuse.top/stl/">More Presets &amp; Batch Export (SnapSTL Pro →)</a>
+        <a class="cta cta-outline" href="https://github.com/Tomsabay/moonbit-snapstl" target="_blank">View MoonBit Source &amp; Tests</a>
       </div>
 
       <div class="card">
@@ -75,7 +76,7 @@
   </div>
 
   <script type="module">
-    import { generate_model_json } from './web.js';
+    import { generate_model_json, generate_binary_stl_base64 } from './web.js';
 
     const SPECS = {
       mac_mini_m4: [
@@ -193,6 +194,25 @@
       document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
       el.classList.add('active'); current = el.dataset.m; renderControls(); runKernel();
     }));
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      const t0 = performance.now();
+      const b64 = generate_binary_stl_base64(current, vals[0], vals[1], vals[2]);
+      const binStr = atob(b64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `snapstl_${current}_moonbit.stl`;
+      a.click();
+      URL.revokeObjectURL(url);
+      const dt = (performance.now() - t0).toFixed(1);
+      const btn = document.getElementById('btnDownload');
+      btn.textContent = `✓ Downloaded ${(bytes.length / 1024).toFixed(1)} KB STL in ${dt} ms`;
+      setTimeout(() => { btn.textContent = '⬇ Download Binary .STL (100% Pure MoonBit)'; }, 2600);
+    });
 
     renderControls();
     runKernel();

@@ -75,3 +75,64 @@ pub fn generate_model_json(
   sb.write_string("]}")
   sb.to_string()
 }
+
+///|
+/// Pure MoonBit Base64 encoder for exporting IEEE-754 Binary STL directly in browsers.
+fn bytes_to_base64(data : Bytes) -> String {
+  let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+  let chars = alphabet.to_array()
+  let n = data.length()
+  let sb = StringBuilder()
+  let mut i = 0
+  while i < n {
+    let b0 = data[i].to_int()
+    let has1 = i + 1 < n
+    let has2 = i + 2 < n
+    let b1 = if has1 { data[i + 1].to_int() } else { 0 }
+    let b2 = if has2 { data[i + 2].to_int() } else { 0 }
+    let triple = (b0 << 16) | (b1 << 8) | b2
+    sb.write_char(chars[(triple >> 18) & 63])
+    sb.write_char(chars[(triple >> 12) & 63])
+    sb.write_char(if has1 { chars[(triple >> 6) & 63] } else { '=' })
+    sb.write_char(if has2 { chars[triple & 63] } else { '=' })
+    i += 3
+  }
+  sb.to_string()
+}
+
+///|
+/// Generate IEEE-754 Binary STL bytes directly in-browser and return Base64 string.
+#export_name("generate_binary_stl_base64")
+pub fn generate_binary_stl_base64(
+  model : String,
+  p1 : Double,
+  p2 : Double,
+  p3 : Double,
+) -> String {
+  let m : @snapstl.ModelResult = match model {
+    "mac_mini_m4" =>
+      @snapstl.mac_mini_m4_mount(
+        body_width=p1,
+        body_height=p2,
+        ssd_pocket=p3 >= 0.5,
+      )
+    "thunderbolt_ssd" =>
+      @snapstl.thunderbolt_ssd_dock(
+        ssd_width=p1,
+        ssd_thickness=p2,
+        desk_thickness=p3,
+      )
+    "ams_desiccant" =>
+      @snapstl.ams_desiccant_pod(length=p1, width=p2, height=p3)
+    "cable_comb" =>
+      @snapstl.desk_cable_comb(
+        desk_thickness=p1,
+        slots=p2.to_int(),
+        cable_dia=p3,
+      )
+    "skadis_bin" => @snapstl.skadis_bin(length=p1, width=p2, height=p3)
+    _ => @snapstl.gridfinity_bin(gx=p1.to_int(), gy=p2.to_int(), height=p3)
+  }
+  let bin = @snapstl.encode_binary_stl(m.triangles, header=m.name)
+  bytes_to_base64(bin)
+}
