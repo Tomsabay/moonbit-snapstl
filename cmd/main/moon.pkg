@@ -1,0 +1,5 @@
+import {
+  "tomsabay/snapstl",
+}
+
+pkgtype(kind: "executable")

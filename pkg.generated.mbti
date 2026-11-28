@@ -1,0 +1,91 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "tomsabay/snapstl"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn ams_desiccant_pod(length? : Double, width? : Double, height? : Double, wall? : Double, slot_w? : Double) -> ModelResult
+
+pub fn bounding_box(Array[Triangle]) -> BBox
+
+pub fn desk_cable_comb(desk_thickness? : Double, slots? : Int32, cable_dia? : Double) -> ModelResult
+
+pub fn encode_ascii_stl(Array[Triangle], solid_name? : String) -> String
+
+pub fn encode_binary_stl(Array[Triangle], header? : String) -> Bytes
+
+pub fn estimate_pla_grams(Array[Triangle]) -> Double
+
+pub fn face_normal(Triangle) -> Vec3
+
+pub fn gridfinity_bin(gx? : Int32, gy? : Int32, height? : Double, wall? : Double, div_x? : Int32, div_y? : Int32, magnets? : Bool) -> ModelResult
+
+pub fn mac_mini_m4_mount(body_width? : Double, body_height? : Double, depth? : Double, wall? : Double, ssd_pocket? : Bool, ssd_width? : Double, ssd_thickness? : Double) -> ModelResult
+
+pub fn skadis_bin(length? : Double, width? : Double, height? : Double, wall? : Double) -> ModelResult
+
+pub fn thunderbolt_ssd_dock(ssd_width? : Double, ssd_thickness? : Double, desk_thickness? : Double, dock_length? : Double) -> ModelResult
+
+pub fn verify_watertight_manifold(Array[Triangle]) -> ManifoldReport
+
+pub fn volume_cm3(Array[Triangle]) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct BBox {
+  min_x : Double
+  min_y : Double
+  min_z : Double
+  max_x : Double
+  max_y : Double
+  max_z : Double
+}
+pub fn BBox::size_x(Self) -> Double
+pub fn BBox::size_y(Self) -> Double
+pub fn BBox::size_z(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub struct ManifoldReport {
+  watertight : Bool
+  triangles : Int32
+  directed_edges : Int32
+  bad_dup_edges : Int32
+  unmatched_edges : Int32
+}
+
+pub struct ModelResult {
+  name : String
+  dims : String
+  triangles : Array[Triangle]
+}
+
+pub struct OrthoSolid {
+  // private fields
+}
+pub fn OrthoSolid::add_box(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn OrthoSolid::new() -> Self
+pub fn OrthoSolid::op_count(Self) -> Int32
+pub fn OrthoSolid::sub_box(Self, Double, Double, Double, Double, Double, Double) -> Unit
+pub fn OrthoSolid::to_triangles(Self) -> Array[Triangle]
+
+#derive(Eq, @debug.Debug)
+pub struct Triangle {
+  a : Vec3
+  b : Vec3
+  c : Vec3
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Vec3 {
+  x : Double
+  y : Double
+  z : Double
+}
+
+// Type aliases
+
+// Traits
